@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: FNB Core Banking Integration & ISO 20022 Messaging API
+  description: Enterprise Architecture Adapter for Interbank Credit Transfer (pacs.008) and Customer Payment Instructions (pain.001) aligned with BIAN and TOGAF 9 Standards.
+  version: 1.0.0
+  contact:
+    name: Santo Antonio Arcanjo Arabe - Enterprise Integration Architect
+    email: sun7at@gmail.com
+
+servers:
+  - url: https://api.fnb.co.mz/v1/integration
+    description: Production Core Banking Gateway
+  - url: http://localhost:5000/v1/integration
+    description: Sandbox Integration Environment
+
+paths:
+  /iso20022/credit-transfer:
+    post:
+      summary: Convert and Process ISO 20022 Credit Transfer (pacs.008)
+      description: Translates ISO 20022 XML interbank messages into standardized JSON REST payloads and routes to Core Banking.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreditTransferRequest"
+          application/xml:
+            schema:
+              type: string
+              example: "<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">...</Document>"
+      responses:
+        "200":
+          description: ISO 20022 Transaction Successfully Converted & Processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResponse"
+        "400":
+          description: Invalid ISO 20022 Schema or Payload Structure
+        "401":
+          description: Unauthorized - Invalid OAuth2 / JWT Token
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    CreditTransferRequest:
+      type: object
+      required:
+        - msg_id
+        - debtor_iban
+        - creditor_iban
+        - amount
+        - currency
+      properties:
+        msg_id:
+          type: string
+          example: "FNB-MZ-2026-0718-0091"
+        debtor_iban:
+          type: string
+          example: "MZ590001000100234567891"
+        creditor_iban:
+          type: string
+          example: "MZ590003000200987654321"
+        amount:
+          type: number
+          format: float
+          example: 150000.00
+        currency:
+          type: string
+          example: "MZN"
+
+    TransactionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "SUCCESS"
+        transaction_id:
+          type: string
+          example: "TXN-88492011"
+        iso20022_ref:
+          type: string
+          example: "pacs.008.001.08"
+        timestamp:
+          type: string
+          example: "2026-07-18T12:00:00Z"
