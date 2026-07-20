@@ -3,63 +3,17 @@ import subprocess
 
 os.chdir("/workspaces/core-banking-iso20022-adapter")
 
-os.makedirs(".github/workflows", exist_ok=True)
-os.makedirs("docs/architecture/adrs", exist_ok=True)
+# 1. Criar .gitignore profissional para Python
+f = open(".gitignore", "w")
+f.write("__pycache__/\n*.pyc\n.pytest_cache/\n*.pyo\n.venv/\n")
+f.close()
 
-f1 = open(".github/workflows/ci.yml", "w")
-f1.write("name: Core Banking Integration CI Pipeline\n")
-f1.write("on: [push]\n")
-f1.write("jobs:\n")
-f1.write("  test:\n")
-f1.write("    runs-on: ubuntu-latest\n")
-f1.write("    steps:\n")
-f1.write("      - uses: actions/checkout@v4\n")
-f1.write("      - uses: actions/setup-python@v5\n")
-f1.write("        with: { python-version: '3.11' }\n")
-f1.write("      - run: pip install -r requirements.txt\n")
-f1.write("      - run: PYTHONPATH=. pytest\n")
-f1.close()
+# 2. Remover o cache do rastreamento do Git
+subprocess.run(["git", "rm", "-r", "--cached", "."], check=True)
 
-f2 = open("docs/architecture/adrs/ADR-001-ISO20022-Standardization.md", "w")
-f2.write("# ADR 001: Adoption of ISO 20022 Messaging Standard\n")
-f2.write("## Status: ACCEPTED\n")
-f2.write("## Context: FNB Mozambique Core Banking Modernization.\n")
-f2.write("## Decision: Adopt ISO 20022 XML (pacs.008/pacs.002) mapped to OpenAPI 3.0 REST endpoints.\n")
-f2.close()
-
-f3 = open("Dockerfile", "w")
-f3.write("FROM python:3.11-slim\n")
-f3.write("WORKDIR /app\n")
-f3.write("COPY requirements.txt .\n")
-f3.write("RUN pip install --no-cache-dir -r requirements.txt\n")
-f3.write("COPY . .\n")
-f3.write("ENV PYTHONPATH=.\n")
-f3.write("EXPOSE 5000\n")
-f3.write("CMD [\"python\", \"src/api/gateway.py\"]\n")
-f3.close()
-
-f4 = open("LICENSE", "w")
-f4.write("MIT License\n\n")
-f4.write("Copyright (c) 2026 Santo António Arcanjo Arabe\n\n")
-f4.write("Permission is hereby granted, free of charge, to use, copy, modify, and publish this software.\n")
-f4.close()
-
-f5 = open("README.md", "w")
-f5.write("# Enterprise Core Banking Integration Architecture & ISO 20022 Adapter\n\n")
-f5.write("Enterprise Integration Architecture solution designed for FNB Mozambique (FirstRand Group).\n")
-f5.write("Provides ISO 20022 interbank XML message adapter, OpenAPI 3.0 specification, BIAN domain alignment, and PCI-DSS compliance data privacy masking.\n\n")
-f5.write("## BIAN Alignment & OpenAPI 3.0 Specs\n")
-f5.write("- Domain: Payment Execution & Settlement\n")
-f5.write("- Operations: ISO 20022 pacs.008 XML & JSON REST Bridge\n")
-f5.write("- Security: OAuth2 / JWT Enforcement & Automated IBAN Masking\n\n")
-f5.write("## Test Execution\n")
-f5.write("PYTHONPATH=. pytest\n\n")
-f5.write("Author: Santo António Arcanjo Arabe - Integration Architect\n")
-f5.close()
-
-print("Artefatos de Arquitetura criados com sucesso!")
-
+# 3. Adicionar arquivos limpos e fazer Push
 subprocess.run(["git", "add", "."], check=True)
-subprocess.run(["git", "commit", "-m", "feat: Enterprise Core Banking Architecture with ISO 20022, BIAN, TOGAF 9 ADRs & OpenAPI 3.0"], check=True)
+subprocess.run(["git", "commit", "-m", "fix: add .gitignore and clean pycache for GitHub Actions CI"], check=True)
 subprocess.run(["git", "push", "origin", "main"], check=True)
-print("Push no GitHub concluido com sucesso!")
+
+print("Correcao enviada com sucesso para o GitHub!")
