@@ -1,6 +1,6 @@
 # Enterprise Core Banking Integration Architecture & ISO 20022 Adapter
 
-Enterprise Integration Architecture solution designed for FNB Mozambique (FirstRand Group).
+
 Provides ISO 20022 interbank XML message adapter, OpenAPI 3.0 specification, BIAN domain alignment, and PCI-DSS compliance data privacy masking.
 
 ## BIAN Alignment & OpenAPI 3.0 Specs
